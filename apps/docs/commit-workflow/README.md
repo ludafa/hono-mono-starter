@@ -24,11 +24,11 @@ code:
 
 ## 文件
 
-| 文件                               | 内容                                                                                                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [tech.md](tech.md)                 | §1 参考指南里哪些要、哪些不要；§2 commitlint 和 husky 的配置；§3 两个 slash command 的行为和约束；§4 以后要发版时怎么接；风险表 |
-| [plan.md](plan.md)                 | 2026-07-19 开始的一次施工：定范围、装钩子、写 slash command                                                                     |
-| [verification.md](verification.md) | commitlint 的好坏信息检查；4 条手动验收；实际结果                                                                               |
+| 文件 | 内容 |
+| --- | --- |
+| [tech.md](tech.md) | §1 参考指南里哪些要、哪些不要；§2 commitlint 和 husky 的配置；§3 两个 slash command 的行为和约束；§4 以后要发版时怎么接；风险表 |
+| [plan.md](plan.md) | 2026-07-19 开始的一次施工：定范围、装钩子、写 slash command |
+| [verification.md](verification.md) | commitlint 的好坏信息检查；4 条手动验收；实际结果 |
 
 ## 相关模块
 

@@ -13,21 +13,21 @@ The string `hono-mono-starter` (and `@hono-mono-starter/*`) appears in several p
 
 2. **Rewrite package names and references.** Use Edit / replace_all on these files:
 
-   | File                                      | What to change                                                       |
-   | ----------------------------------------- | -------------------------------------------------------------------- |
-   | `package.json`                            | `"name": "hono-mono-starter"` → `"name": "<NEW>"`                    |
-   | `apps/server/package.json`                | `"name": "@hono-mono-starter/server"` → `"name": "@<NEW>/server"`    |
-   | `apps/client/package.json`                | `"name": "@hono-mono-starter/client"` → `"name": "@<NEW>/client"`    |
-   | Root `package.json` scripts               | every `--filter @hono-mono-starter/...` → `--filter @<NEW>/...`      |
-   | `apps/server/src/app.ts`                  | `title: 'Hono Mono Starter API'` → `'<Display Name> API'`            |
-   | `apps/server/src/generate-spec.ts`        | same title change                                                    |
-   | `apps/client/index.html`                  | `<title>Hono Mono Starter</title>` → `<title><Display Name></title>` |
-   | `apps/client/src/layouts/auth-layout.tsx` | `Hono Mono Starter` brand string                                     |
-   | `apps/client/src/layouts/app-layout.tsx`  | `Hono Mono Starter` brand string                                     |
-   | `README.md`                               | top heading + every `@hono-mono-starter/*` reference                 |
-   | `CLAUDE.md`                               | every `@hono-mono-starter/*` reference                               |
-   | `.claude/settings.json`                   | `Bash(pnpm --filter @hono-mono-starter/* …)` patterns                |
-   | `.claude/skills/*/SKILL.md`               | every `@hono-mono-starter/*` and `hono-mono-starter` mention         |
+   | File | What to change |
+   | --- | --- |
+   | `package.json` | `"name": "hono-mono-starter"` → `"name": "<NEW>"` |
+   | `apps/server/package.json` | `"name": "@hono-mono-starter/server"` → `"name": "@<NEW>/server"` |
+   | `apps/client/package.json` | `"name": "@hono-mono-starter/client"` → `"name": "@<NEW>/client"` |
+   | Root `package.json` scripts | every `--filter @hono-mono-starter/...` → `--filter @<NEW>/...` |
+   | `apps/server/src/app.ts` | `title: 'Hono Mono Starter API'` → `'<Display Name> API'` |
+   | `apps/server/src/generate-spec.ts` | same title change |
+   | `apps/client/index.html` | `<title>Hono Mono Starter</title>` → `<title><Display Name></title>` |
+   | `apps/client/src/layouts/auth-layout.tsx` | `Hono Mono Starter` brand string |
+   | `apps/client/src/layouts/app-layout.tsx` | `Hono Mono Starter` brand string |
+   | `README.md` | top heading + every `@hono-mono-starter/*` reference |
+   | `CLAUDE.md` | every `@hono-mono-starter/*` reference |
+   | `.claude/settings.json` | `Bash(pnpm --filter @hono-mono-starter/* …)` patterns |
+   | `.claude/skills/*/SKILL.md` | every `@hono-mono-starter/*` and `hono-mono-starter` mention |
 
 3. **Search for stragglers:**
 

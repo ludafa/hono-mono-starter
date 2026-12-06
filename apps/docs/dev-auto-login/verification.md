@@ -8,12 +8,12 @@
 
 ## 2. 端到端检查
 
-| 检查                                                                                                                         | 预期                                                                           | 日期       |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------- |
-| `pnpm typecheck`、`pnpm lint`；client 的 `tsc -b`                                                                            | 通过                                                                           | 2026-11-01 |
-| `DEV_AUTO_LOGIN=true vite build --mode production`、`--mode development`，在产物里搜 `dev/sign-in`、`devSignIn`、`dev-login` | 两种 mode 都搜不到                                                             | 2026-11-01 |
-| 同上两次构建，在产物里搜 `SERVER_URL` 的值                                                                                   | 两种 mode 都搜得到（`VITE_API_URL` 写死了）                                    | 2026-11-01 |
-| server 启动日志                                                                                                              | 生效 / 被忽略两种 warning，内容见 [tech.md §1](tech.md#1-用法和行为2026-11-01) | 2026-11-01 |
+| 检查 | 预期 | 日期 |
+| --- | --- | --- |
+| `pnpm typecheck`、`pnpm lint`；client 的 `tsc -b` | 通过 | 2026-11-01 |
+| `DEV_AUTO_LOGIN=true vite build --mode production`、`--mode development`，在产物里搜 `dev/sign-in`、`devSignIn`、`dev-login` | 两种 mode 都搜不到 | 2026-11-01 |
+| 同上两次构建，在产物里搜 `SERVER_URL` 的值 | 两种 mode 都搜得到（`VITE_API_URL` 写死了） | 2026-11-01 |
+| server 启动日志 | 生效 / 被忽略两种 warning，内容见 [tech.md §1](tech.md#1-用法和行为2026-11-01) | 2026-11-01 |
 
 ## 3. 手动验收清单
 

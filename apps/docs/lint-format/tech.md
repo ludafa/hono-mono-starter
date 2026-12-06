@@ -8,11 +8,11 @@
 
 原状：两个 app 各有一份几乎一样的 `eslint.config.js` + `.prettierrc`。格式化走 `eslint-plugin-prettier`，import 排序走 `eslint-plugin-simple-import-sort`，Tailwind 排序走 `prettier-plugin-tailwindcss`，每个包为这条链路装了 9～11 个 devDependency；`eslint-plugin-import` 对 eslint 10 还有 peer 警告。
 
-| 方案                      | 结论                                                                                                                                                                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Oxlint + Oxfmt**        | ✅ 选它。规则名就是 ESLint / typescript-eslint / react-hooks 的规则名，`@oxlint/migrate` 转换现有配置几乎没漏（§3.1），`eslint-disable` 注释照常生效；Oxfmt 自带 import 排序和 Tailwind 排序，一个工具替掉 Prettier 和两个插件；和 Vite 8 同属 Oxc 工具链 |
-| Biome                     | ❌ 同样是 Rust、同样快，但规则全部改了名（`noUnusedVariables` 等），迁移和以后查规则文档都更费事；Tailwind 排序还是 nursery 阶段的 lint 规则                                                                                                              |
-| 留 ESLint，抽一份共享配置 | ❌ 能解决"两份配置重复"，但慢、生态滞后                                                                                                                                                                                                                   |
+| 方案 | 结论 |
+| --- | --- |
+| **Oxlint + Oxfmt** | ✅ 选它。规则名就是 ESLint / typescript-eslint / react-hooks 的规则名，`@oxlint/migrate` 转换现有配置几乎没漏（§3.1），`eslint-disable` 注释照常生效；Oxfmt 自带 import 排序和 Tailwind 排序，一个工具替掉 Prettier 和两个插件；和 Vite 8 同属 Oxc 工具链 |
+| Biome | ❌ 同样是 Rust、同样快，但规则全部改了名（`noUnusedVariables` 等），迁移和以后查规则文档都更费事；Tailwind 排序还是 nursery 阶段的 lint 规则 |
+| 留 ESLint，抽一份共享配置 | ❌ 能解决"两份配置重复"，但慢、生态滞后 |
 
 版本：`oxlint ^1.89.0`、`oxfmt ^0.74.0`，都装在根目录。oxfmt 还是 0.x，`^0.74.0` 只收 patch；升 minor 时预期有少量格式变化，跑一次 `pnpm format` 单独提交。
 
@@ -27,11 +27,11 @@
 
 ### 2.2 命令
 
-| 命令            | 实际执行                                     | 用途                                                |
-| --------------- | -------------------------------------------- | --------------------------------------------------- |
-| `pnpm lint`     | `oxlint && oxfmt --check && pnpm docs:check` | 总检查；有 warning 也失败（`options.denyWarnings`） |
-| `pnpm format`   | `sh scripts/format.sh`                       | 自动修复 + 格式化，等于在编辑器里保存               |
-| `pnpm lint:fix` | `pnpm format && oxlint`                      | 先 `format`，再报告剩下修不掉的问题                 |
+| 命令 | 实际执行 | 用途 |
+| --- | --- | --- |
+| `pnpm lint` | `oxlint && oxfmt --check && pnpm docs:check` | 总检查；有 warning 也失败（`options.denyWarnings`） |
+| `pnpm format` | `sh scripts/format.sh` | 自动修复 + 格式化，等于在编辑器里保存 |
+| `pnpm lint:fix` | `pnpm format && oxlint` | 先 `format`，再报告剩下修不掉的问题 |
 
 `scripts/format.sh`（新）只有三行（都调 `node_modules/.bin/` 下的二进制，参数都带 `--no-error-on-unmatched-pattern`）：
 
@@ -71,14 +71,14 @@ oxfmt "$@"
 
 `@oxlint/migrate` 转 client 配置，98 条转了过去。没转的：
 
-| 规则                                              | 原因                                | 处理                                                                                              |
-| ------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `no-undef`                                        | oxlint 里还在 nursery               | TS 文件交给 tsc，不开；`.js` / `.mjs` / `.cjs` 不经过 tsc，单独开（见下）                         |
-| `no-useless-assignment`                           | oxlint 里还在 nursery               | 不开                                                                                              |
-| `no-dupe-args`、`no-octal`                        | strict mode 已经禁止                | 不需要                                                                                            |
-| `simple-import-sort/imports`、`prettier/prettier` | ESLint 插件                         | 由 oxfmt 接管（§4）                                                                               |
-| `simple-import-sort/exports`                      | ESLint 插件                         | **没有替代**：oxfmt 只排 import、不排 export（实测），oxlint 也没有对应规则。不再检查 export 顺序 |
-| `react-hooks/config`、`react-hooks/gating`        | oxlint 不开放 React Compiler 的选项 | 不需要                                                                                            |
+| 规则 | 原因 | 处理 |
+| --- | --- | --- |
+| `no-undef` | oxlint 里还在 nursery | TS 文件交给 tsc，不开；`.js` / `.mjs` / `.cjs` 不经过 tsc，单独开（见下） |
+| `no-useless-assignment` | oxlint 里还在 nursery | 不开 |
+| `no-dupe-args`、`no-octal` | strict mode 已经禁止 | 不需要 |
+| `simple-import-sort/imports`、`prettier/prettier` | ESLint 插件 | 由 oxfmt 接管（§4） |
+| `simple-import-sort/exports` | ESLint 插件 | **没有替代**：oxfmt 只排 import、不排 export（实测），oxlint 也没有对应规则。不再检查 export 顺序 |
+| `react-hooks/config`、`react-hooks/gating` | oxlint 不开放 React Compiler 的选项 | 不需要 |
 
 `no-undef` 只对 JS 文件开：`.oxlintrc.json` 的最后一个 override，`files` 是 `**/*.js`、`**/*.mjs`、`**/*.cjs`，同时开 `node` 环境。仓库里的 JS 文件都是 Node 脚本（`scripts/docs/*.mjs`、`commitlint.config.js`），没有任何类型检查，拼错的变量名只能靠这条规则抓。实测：`proces.argv` 报 `'proces' is not defined`；现有文件没有误报。nursery 规则以后可能改行为，出现误报时在这里记下再关。
 
@@ -104,7 +104,7 @@ oxfmt "$@"
 - 在 TS 7 的副本里实测：能抓到 `no-floating-promises` 等；现有代码零报错；oxlint 从约 0.12 秒变成约 2 秒。用户决定先不加（用户拍板，2026-10-21）。可行性见 [toolchain/probe-typescript-7.md](../toolchain/probe-typescript-7.md)。
 - 开启步骤：升 TS 7 → `pnpm add -Dw oxlint-tsgolint` → `.oxlintrc.json` 设 `options.typeAware: true`。
 
-## 4. 格式化：oxfmt（2026-10-21）
+## 4. 格式化：oxfmt（2026-10-21，2026-12-06 修订）
 
 `.oxfmtrc.json`：
 
@@ -124,15 +124,29 @@ oxfmt "$@"
 - 写在 `apps/client/**` override 里：`sortTailwindcss: { "stylesheet": "./apps/client/src/main.css", "functions": ["cn", "cva"] }`。路径相对配置文件。
 - 指定 Tailwind v4 的 CSS 入口后，oxfmt 才认识 `bg-background`、`text-muted-foreground` 这些自定义 token。原来的 `prettier-plugin-tailwindcss` 没配 stylesheet，把它们当成未知 class 排到最前；切换时 class 顺序大面积变化，新顺序才是对的。
 
+### 4.3 Markdown 表格不对齐（2026-12-06）
+
+- 上游现状：`oxfmt` 0.74.0（及目前最新 `0.81.0`）与 Prettier 一样，没有专门关闭 Markdown 表格按列补空格对齐的配置项；上游追踪在 [oxc#20140](https://github.com/oxc-project/oxc/issues/20140)（PR #29356 因配置结构与 MDX 支持未落地而暂缓）。
+- 做法：`.oxfmtrc.json` 的 `overrides` 给 `*.md` 加 `proseWrap: "never"`（保持 `printWidth: 80` 和默认的 `embeddedLanguageFormatting: "auto"`，用户拍板，2026-12-06）。
+- 原理：按 `oxc_formatter_markdown/src/print/table.rs` 的实现，在 `proseWrap: "never"` 下，只要表头行对齐后超过 `printWidth`（80 列），整张表就会切换成紧凑格式输出（`| a | b |`、`---`，不再按列宽补空格）。仓库里 `apps/docs/`、`README.md`、`.claude/skills/rename-template/SKILL.md` 的现有表格都超过 80 列，全部变成紧凑格式；`scripts/docs/index.mjs` 通过 `oxfmt --stdin-filepath` 格式化总索引，也会自动输出紧凑表格。
+
+| 方案 | 结论 |
+| --- | --- |
+| `*.md` 设 `proseWrap: "never"`（保持 `printWidth: 80`） | ✅ 选它（用户拍板）。零新依赖、全工具链一致、保留 md 内代码块格式化，现有宽表全部紧凑；代价是极窄表（对齐后 ≤ 80 列）仍补空格，英文段落软换行会合并成一行（中文行不受影响，全仓库仅影响 `.claude/skills/add-db-table/SKILL.md` 3 处列表项） |
+| `*.md` 设 `proseWrap: "never"` + `printWidth: 1` + `embeddedLanguageFormatting: "off"` | ❌ 虽能让极窄表也紧凑，但会关掉 md 内代码块和 frontmatter 的格式化，且靠 `printWidth: 1` 绕路 |
+| oxfmt 忽略 `*.md`（不格式化或换 `rumdl`） | ❌ 不格式化会丢掉 md 的自动格式化和 `oxfmt --check` 校验；引入 `rumdl` 会打破全仓库一套 Oxlint + Oxfmt、多出二进制与 VS Code 扩展 |
+
+- 后续：待 [oxc#20140](https://github.com/oxc-project/oxc/issues/20140) 合入原生紧凑表格选项后，把 `*.md` override 切到原生选项并把 `proseWrap` 恢复为 `preserve`。
+
 ## 5. 生成文件（2026-10-21，2026-11-04 修订）
 
-| 生成物                             | oxlint | oxfmt      | 说明                         |
-| ---------------------------------- | ------ | ---------- | ---------------------------- |
-| `apps/client/src/routeTree.gen.ts` | 忽略   | 忽略       | TanStack Router 插件每次重写 |
-| `apps/server/drizzle/**`           | 忽略   | 忽略       | drizzle-kit 生成的迁移       |
-| `apps/server/openapi.yml`          | —      | 忽略       | 生成脚本用 `yaml` 库输出     |
-| `pnpm-lock.yaml`                   | —      | 忽略       | pnpm 管                      |
-| `apps/client/src/gen/**`（Kubb）   | 忽略   | **格式化** | 见下                         |
+| 生成物 | oxlint | oxfmt | 说明 |
+| --- | --- | --- | --- |
+| `apps/client/src/routeTree.gen.ts` | 忽略 | 忽略 | TanStack Router 插件每次重写 |
+| `apps/server/drizzle/**` | 忽略 | 忽略 | drizzle-kit 生成的迁移 |
+| `apps/server/openapi.yml` | — | 忽略 | 生成脚本用 `yaml` 库输出 |
+| `pnpm-lock.yaml` | — | 忽略 | pnpm 管 |
+| `apps/client/src/gen/**`（Kubb） | 忽略 | **格式化** | 见下 |
 
 - Kubb 的 `output.format` 默认是 `'prettier'`：生成后对 `src/gen` 跑 `prettier --write`。删掉 Prettier 后这一步静默跳过，重新生成的客户端没有分号、长行不折行、文件末尾没有换行，已提交的生成文件会出现大片 diff（2026-10-21 做 TS 7 调研时发现，计划外）。
 - 修法：`apps/client/kubb.config.ts` 设 `format: 'oxfmt'`（Kubb 4.39 起原生支持，5 也支持）。同时 `.oxfmtrc.json` **不能**忽略 `src/gen/**`：oxfmt 会跳过被忽略的路径，即使是命令行显式传进来的，那样 Kubb 这一步又成了空操作。
@@ -171,18 +185,19 @@ oxfmt "$@"
 
 ## 8. 风险
 
-| 风险                                                                      | 应对                                                                                                       |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| oxfmt 还是 0.x，minor 升级会改格式                                        | `^0.74.0` 只收 patch；升 minor 时单独提交 `pnpm format` 的结果                                             |
-| `scripts/format.sh`、PostToolUse hook、pre-commit 都要 POSIX shell        | Windows 上要有 Git for Windows 带的 `sh`（未验证）；hook 还要 `jq`，在 Windows 上不生效                    |
-| 三层以上不带括号的嵌套，两遍修复修不完                                    | `pnpm lint` 会报出来，再跑一次 `pnpm format`                                                               |
-| VS Code 保存时只修一遍，`prefer-const` 仍会改坏多变量 `let`（§7）         | tsc 和 `no-const-assign` 会报错，手动改；等上游修复                                                        |
-| `no-undef` 还是 nursery 规则，以后可能出误报（§3.1）                      | 出现误报时关掉，原因记进 §3.1                                                                              |
-| export 顺序不再检查（§3.1）                                               | 目前没有导出很多名字的桶文件；以后需要时再找工具                                                           |
-| pre-commit 只修复和格式化，不拦 lint 错误（§9）                           | 收尾时跑 `pnpm lint`（CLAUDE.md 有要求）                                                                   |
-| `--no-stash` 下，没暂存的改动和格式化落在同一行时，文件留下冲突标记（§9） | 手动解决冲突；没暂存的改动在 `.git/lint-staged/<runId>/unstaged.patch` 里还有一份                          |
-| 以后有人给子包建嵌套配置，规则不会自动合并                                | 约定只用根配置的 `overrides`（§2.1）                                                                       |
-| VS Code 扩展在多根工作区里找二进制的行为没实测                            | 找不到时在工作区设置里配 `oxc.path.oxlint` / `oxc.path.oxfmt`（只支持绝对路径、`${userHome}`、`${env:…}`） |
+| 风险 | 应对 |
+| --- | --- |
+| oxfmt 还是 0.x，minor 升级会改格式 | `^0.74.0` 只收 patch；升 minor 时单独提交 `pnpm format` 的结果 |
+| `scripts/format.sh`、PostToolUse hook、pre-commit 都要 POSIX shell | Windows 上要有 Git for Windows 带的 `sh`（未验证）；hook 还要 `jq`，在 Windows 上不生效 |
+| 三层以上不带括号的嵌套，两遍修复修不完 | `pnpm lint` 会报出来，再跑一次 `pnpm format` |
+| VS Code 保存时只修一遍，`prefer-const` 仍会改坏多变量 `let`（§7） | tsc 和 `no-const-assign` 会报错，手动改；等上游修复 |
+| `no-undef` 还是 nursery 规则，以后可能出误报（§3.1） | 出现误报时关掉，原因记进 §3.1 |
+| export 顺序不再检查（§3.1） | 目前没有导出很多名字的桶文件；以后需要时再找工具 |
+| pre-commit 只修复和格式化，不拦 lint 错误（§9） | 收尾时跑 `pnpm lint`（CLAUDE.md 有要求） |
+| `--no-stash` 下，没暂存的改动和格式化落在同一行时，文件留下冲突标记（§9） | 手动解决冲突；没暂存的改动在 `.git/lint-staged/<runId>/unstaged.patch` 里还有一份 |
+| 以后有人给子包建嵌套配置，规则不会自动合并 | 约定只用根配置的 `overrides`（§2.1） |
+| VS Code 扩展在多根工作区里找二进制的行为没实测 | 找不到时在工作区设置里配 `oxc.path.oxlint` / `oxc.path.oxfmt`（只支持绝对路径、`${userHome}`、`${env:…}`） |
+| `*.md` 的 `proseWrap: "never"` 只让超 80 列的表格变紧凑，且会合并英文段落软换行（§4.3） | 极窄表（≤ 80 列）对齐的 diff 影响小，暂接受；英文内容需要视觉分行时用空行或代码块；等 oxc#20140 落地后切原生选项 |
 
 ## 9. pre-commit 钩子（2026-10-22）
 

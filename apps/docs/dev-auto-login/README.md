@@ -30,11 +30,11 @@ code:
 
 ## 文件
 
-| 文件                               | 内容                                                                                                                                                                                                                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [tech.md](tech.md)                 | §1 用法和行为；§2 两个开关、启动日志；§3 server：server-only 端点和路由、本机检查、CSRF、首次使用的并发、`dont_remember` cookie、不进 `openapi.yml`；§4 client：`vite.config.ts`、`devSignIn()`、`_app.tsx` 守卫、构建产物；§5 安全边界；§6 没采用的方案；§7 风险 |
-| [plan.md](plan.md)                 | 2026-11-01 一次施工的 6 个阶段：初版、`NODE_ENV=dev`（用户追加）、两轮 code review 的修复、合入远端 main 后按新约定调整、`VITE_API_URL` 也按 `command` 判断                                                                                                       |
-| [verification.md](verification.md) | 没有单测；端到端检查；14 条手动验收（curl 测开关、本机检查、路径变体、CSRF、cookie，浏览器测自动登录、登出、失败时跳转）；2026-11-01 的实测结果                                                                                                                   |
+| 文件 | 内容 |
+| --- | --- |
+| [tech.md](tech.md) | §1 用法和行为；§2 两个开关、启动日志；§3 server：server-only 端点和路由、本机检查、CSRF、首次使用的并发、`dont_remember` cookie、不进 `openapi.yml`；§4 client：`vite.config.ts`、`devSignIn()`、`_app.tsx` 守卫、构建产物；§5 安全边界；§6 没采用的方案；§7 风险 |
+| [plan.md](plan.md) | 2026-11-01 一次施工的 6 个阶段：初版、`NODE_ENV=dev`（用户追加）、两轮 code review 的修复、合入远端 main 后按新约定调整、`VITE_API_URL` 也按 `command` 判断 |
+| [verification.md](verification.md) | 没有单测；端到端检查；14 条手动验收（curl 测开关、本机检查、路径变体、CSRF、cookie，浏览器测自动登录、登出、失败时跳转）；2026-11-01 的实测结果 |
 
 ## 相关模块
 

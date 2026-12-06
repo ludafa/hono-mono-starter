@@ -79,13 +79,13 @@ apps/
 
 ## Common tasks
 
-| Goal                         | Command                                                                                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a new API endpoint       | Add a `createRoute(...)` in `apps/server/src/routes/<resource>.ts`, mount in `app.ts`, then `pnpm bootstrap` (or just the last two steps of it)                              |
-| Add a DB table               | Edit `apps/server/src/db/schema.ts`, then `pnpm --filter @hono-mono-starter/server db:generate && pnpm --filter @hono-mono-starter/server db:migrate`                        |
-| Add a UI page                | Create `apps/client/src/pages/foo.tsx`, then add a route file under `apps/client/src/routes/_app/` (the dev server's TanStack Router plugin will rebuild `routeTree.gen.ts`) |
-| Add a shadcn component       | `pnpm --filter @hono-mono-starter/client dlx shadcn@latest add <name>`                                                                                                       |
-| Refresh the typed API client | `pnpm --filter @hono-mono-starter/server generate:openapi && pnpm --filter @hono-mono-starter/client generate:api`                                                           |
+| Goal | Command |
+| --- | --- |
+| Add a new API endpoint | Add a `createRoute(...)` in `apps/server/src/routes/<resource>.ts`, mount in `app.ts`, then `pnpm bootstrap` (or just the last two steps of it) |
+| Add a DB table | Edit `apps/server/src/db/schema.ts`, then `pnpm --filter @hono-mono-starter/server db:generate && pnpm --filter @hono-mono-starter/server db:migrate` |
+| Add a UI page | Create `apps/client/src/pages/foo.tsx`, then add a route file under `apps/client/src/routes/_app/` (the dev server's TanStack Router plugin will rebuild `routeTree.gen.ts`) |
+| Add a shadcn component | `pnpm --filter @hono-mono-starter/client dlx shadcn@latest add <name>` |
+| Refresh the typed API client | `pnpm --filter @hono-mono-starter/server generate:openapi && pnpm --filter @hono-mono-starter/client generate:api` |
 
 ## Conventions
 

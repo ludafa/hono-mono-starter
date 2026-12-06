@@ -26,6 +26,11 @@
       "options": { "proseWrap": "always", "singleQuote": false }
     },
     {
+      // See apps/docs/lint-format/tech.md §4.3.
+      "files": ["*.md"],
+      "options": { "proseWrap": "never" }
+    },
+    {
       "files": ["apps/client/**"],
       "options": {
         "sortTailwindcss": {

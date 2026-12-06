@@ -16,11 +16,11 @@ apps/docs/
 - **写法规则**全在 `.claude/skills/feature-docs/SKILL.md`，各文件骨架在 `references/templates.md`，这里不重复。
 - **三个命令**（根 `package.json`）：
 
-| 命令                   | 做什么                                                         |
-| ---------------------- | -------------------------------------------------------------- |
-| `pnpm docs:index`      | 重写 `apps/docs/README.md`                                     |
-| `pnpm docs:check-refs` | 只跑引用和链接检查（§3）                                       |
-| `pnpm docs:check`      | `index.mjs --check` + `check-refs.mjs`，任何一项有问题退出码 1 |
+| 命令 | 做什么 |
+| --- | --- |
+| `pnpm docs:index` | 重写 `apps/docs/README.md` |
+| `pnpm docs:check-refs` | 只跑引用和链接检查（§3） |
+| `pnpm docs:check` | `index.mjs --check` + `check-refs.mjs`，任何一项有问题退出码 1 |
 
 - `pnpm lint` 最后一步是 `pnpm docs:check`。仓库没有 CI，`pnpm lint` 是唯一会被经常跑的总检查，所以并在这里。
 
@@ -87,27 +87,27 @@ apps/docs/
 
 ## 5. 从 ludict 移植时改了什么（2026-10-21）
 
-| 项目            | ludict                                         | 本仓库                                                          | 理由                                                                                                                               |
-| --------------- | ---------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 文档目录        | `docs/`                                        | `apps/docs/`                                                    | 本仓库原有目录，VS Code 工作区里也单独是一个 folder                                                                                |
-| 版本维度        | `versions: [v0.5]`、`（v0.3）`、`## v0.9（…）` | `changes: [2026-10-21]`、`（2026-10-21）`、`## 2026-10-21（…）` | 模板三个包都是 `0.0.0`，不发版（见 [commit-workflow](../commit-workflow/README.md)）；派生项目开始发版后可以改回版本号（用户拍板） |
-| 索引第二张表    | 按版本                                         | 按时间（日期倒序）                                              | 同上                                                                                                                               |
-| 索引格式化      | Prettier JS API                                | `oxfmt --stdin-filepath`                                        | 本仓库没有 Prettier（见 [lint-format](../lint-format/README.md)）                                                                  |
-| 检查入口        | CI 的 checks job                               | `pnpm lint` 最后一步                                            | 本仓库没有 CI                                                                                                                      |
-| 引用格式        | `See docs/…`                                   | `See apps/docs/…`                                               | 目录不同                                                                                                                           |
-| verification §2 | e2e 检查                                       | 端到端检查（命令或操作跑通整条流程）                            | 本仓库没有真机 e2e                                                                                                                 |
-| probe 头部      | macOS 版本 + Apple Silicon                     | Node、pnpm、macOS 版本                                          | 调研对象主要是 Node 工具链                                                                                                         |
-| 工具链类模块    | 有 product.md                                  | 可以没有 product.md，开发者看到的行为写进 tech.md               | 本仓库现有模块都是工具链，单写一份产品设计内容太少                                                                                 |
-| 索引标题、示例  | ludict 的名字、模块和代码                      | 本仓库的模块和代码；索引标题不带项目名                          | 派生项目跑 `rename-template` 时不用改索引脚本                                                                                      |
+| 项目 | ludict | 本仓库 | 理由 |
+| --- | --- | --- | --- |
+| 文档目录 | `docs/` | `apps/docs/` | 本仓库原有目录，VS Code 工作区里也单独是一个 folder |
+| 版本维度 | `versions: [v0.5]`、`（v0.3）`、`## v0.9（…）` | `changes: [2026-10-21]`、`（2026-10-21）`、`## 2026-10-21（…）` | 模板三个包都是 `0.0.0`，不发版（见 [commit-workflow](../commit-workflow/README.md)）；派生项目开始发版后可以改回版本号（用户拍板） |
+| 索引第二张表 | 按版本 | 按时间（日期倒序） | 同上 |
+| 索引格式化 | Prettier JS API | `oxfmt --stdin-filepath` | 本仓库没有 Prettier（见 [lint-format](../lint-format/README.md)） |
+| 检查入口 | CI 的 checks job | `pnpm lint` 最后一步 | 本仓库没有 CI |
+| 引用格式 | `See docs/…` | `See apps/docs/…` | 目录不同 |
+| verification §2 | e2e 检查 | 端到端检查（命令或操作跑通整条流程） | 本仓库没有真机 e2e |
+| probe 头部 | macOS 版本 + Apple Silicon | Node、pnpm、macOS 版本 | 调研对象主要是 Node 工具链 |
+| 工具链类模块 | 有 product.md | 可以没有 product.md，开发者看到的行为写进 tech.md | 本仓库现有模块都是工具链，单写一份产品设计内容太少 |
+| 索引标题、示例 | ludict 的名字、模块和代码 | 本仓库的模块和代码；索引标题不带项目名 | 派生项目跑 `rename-template` 时不用改索引脚本 |
 
 ## 6. 风险
 
-| 风险                                                                                              | 应对                                                       |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| frontmatter 解析器只认 YAML 子集，写了多行字符串或注释会报 "cannot read line"                     | 报错带文件名和行；照 skill 骨架写就不会碰到                |
-| 锚点算法是按 GitHub 规则手写的，和 VS Code 预览等其它渲染器可能有出入                             | 以 GitHub 为准，发现不一致时改脚本                         |
-| 文档检查并进 `pnpm lint` 后，只改代码也可能因为文档里的 `code` 路径或引用失效而失败               | 有意为之：代码改名常常让文档失效，应该在同一个提交里一起改 |
-| 不在 git 仓库里时引用和链接检查整个跳过（§3.4），degit 出来的新项目在 `git init` 之前没有这项检查 | 跳过时会打印提示；`git init` 之后自动恢复                  |
-| 索引格式化依赖 `node_modules/.bin/oxfmt`，没装依赖时脚本失败                                      | 先 `pnpm install`；报错里带 oxfmt 的 stderr                |
-| 同一天两个分支各自施工同一个模块，`changes` 里只有一个日期                                        | 无影响：plan.md 里两个小节都写，索引只是按天汇总           |
-| 现有代码里的说明性注释和"只写引用"的规则不一致，新人可能照着旧注释的样子写                        | 规则写在 CLAUDE.md「代码注释」，改到哪挪到哪               |
+| 风险 | 应对 |
+| --- | --- |
+| frontmatter 解析器只认 YAML 子集，写了多行字符串或注释会报 "cannot read line" | 报错带文件名和行；照 skill 骨架写就不会碰到 |
+| 锚点算法是按 GitHub 规则手写的，和 VS Code 预览等其它渲染器可能有出入 | 以 GitHub 为准，发现不一致时改脚本 |
+| 文档检查并进 `pnpm lint` 后，只改代码也可能因为文档里的 `code` 路径或引用失效而失败 | 有意为之：代码改名常常让文档失效，应该在同一个提交里一起改 |
+| 不在 git 仓库里时引用和链接检查整个跳过（§3.4），degit 出来的新项目在 `git init` 之前没有这项检查 | 跳过时会打印提示；`git init` 之后自动恢复 |
+| 索引格式化依赖 `node_modules/.bin/oxfmt`，没装依赖时脚本失败 | 先 `pnpm install`；报错里带 oxfmt 的 stderr |
+| 同一天两个分支各自施工同一个模块，`changes` 里只有一个日期 | 无影响：plan.md 里两个小节都写，索引只是按天汇总 |
+| 现有代码里的说明性注释和"只写引用"的规则不一致，新人可能照着旧注释的样子写 | 规则写在 CLAUDE.md「代码注释」，改到哪挪到哪 |

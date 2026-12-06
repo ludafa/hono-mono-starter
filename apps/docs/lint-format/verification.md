@@ -6,22 +6,22 @@
 
 本模块没有单测，`pnpm lint` 本身就是检查：
 
-| 检查              | 测什么                                                   | 日期       |
-| ----------------- | -------------------------------------------------------- | ---------- |
-| `oxlint`          | 全部 lint 规则；warning 也算失败                         | 2026-10-21 |
-| `oxfmt --check`   | 所有支持的文件都已格式化                                 | 2026-10-21 |
+| 检查 | 测什么 | 日期 |
+| --- | --- | --- |
+| `oxlint` | 全部 lint 规则；warning 也算失败 | 2026-10-21 |
+| `oxfmt --check` | 所有支持的文件都已格式化 | 2026-10-21 |
 | `pnpm docs:check` | 文档索引和引用（见 [文档体系](../doc-system/README.md)） | 2026-10-21 |
 
 ## 2. 端到端检查
 
-| 检查                                                            | 预期                                                                          | 日期       |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------- |
-| `pnpm lint`                                                     | 通过                                                                          | 2026-10-21 |
-| `pnpm typecheck`                                                | 通过                                                                          | 2026-10-21 |
-| `pnpm --filter @hono-mono-starter/client build`                 | 通过；之后再跑 `pnpm lint` 不会检查 `dist/`                                   | 2026-10-21 |
-| `pnpm --filter @hono-mono-starter/client generate:api` 连跑两次 | 生成文件已格式化；第二次没有新 diff                                           | 2026-10-21 |
-| `CI=true pnpm install --frozen-lockfile`                        | lockfile 一致                                                                 | 2026-10-21 |
-| 在临时仓库里真实 `git commit`（pre-commit）                     | 暂存的文件已修复并格式化；没暂存的改动不进提交；`git stash list` 全程没被写入 | 2026-10-23 |
+| 检查 | 预期 | 日期 |
+| --- | --- | --- |
+| `pnpm lint` | 通过 | 2026-10-21 |
+| `pnpm typecheck` | 通过 | 2026-10-21 |
+| `pnpm --filter @hono-mono-starter/client build` | 通过；之后再跑 `pnpm lint` 不会检查 `dist/` | 2026-10-21 |
+| `pnpm --filter @hono-mono-starter/client generate:api` 连跑两次 | 生成文件已格式化；第二次没有新 diff | 2026-10-21 |
+| `CI=true pnpm install --frozen-lockfile` | lockfile 一致 | 2026-10-21 |
+| 在临时仓库里真实 `git commit`（pre-commit） | 暂存的文件已修复并格式化；没暂存的改动不进提交；`git stash list` 全程没被写入 | 2026-10-23 |
 
 ## 3. 手动验收清单
 
@@ -37,6 +37,7 @@
 10. 一个文件改两处，只 `git add -p` 其中一处（故意写得不规范），`git commit` → 提交的那处已格式化；另一处还在工作区，没被提交，也没被改。
 11. 在 `scripts/` 下写一个 `.mjs`，里面用拼错的 `proces` → `pnpm lint` 报 `no-undef`；同样的代码写进 `.ts` 文件不报 `no-undef`（交给 tsc）。
 12. 暂存一行不规范的代码，再在同一行上做一处不暂存的改动，`git commit` → 报 `Failed to restore unstaged changes!`，提交被拦；文件里有冲突标记，`.git/lint-staged/<runId>/unstaged.patch` 存在；`git stash list` 没有新条目。
+13. 在任意 `.md` 文件写一张超过 80 列的表格跑 `pnpm format` → 输出紧凑格式（`| a | b |`、`---`，不按列宽补空格）；再跑 `pnpm lint`（含 `oxfmt --check` 与 `pnpm docs:check`）通过。
 
 ## 4. 各次实际结果
 
@@ -62,3 +63,11 @@
 
 - pre-commit 加 `--no-stash` 前，在临时仓库里把默认模式和 `--no-stash` 各跑了四种情况：部分暂存、语法错误、没暂存的改动在相邻行、没暂存的改动在同一行。前三种结果相同；第四种默认模式会自动恢复原样，`--no-stash` 留下冲突标记和补丁文件（第 12 条），两种模式都拦下了提交。`--no-stash` 下 `git stash list` 始终为空（实测）。
 - 改成 `--no-stash` 后，在临时仓库里真实提交一个不规范的文件：提交成功，内容已格式化，开头打印一行 `--no-stash` 警告（实测）。
+
+### 2026-12-06
+
+- `pnpm docs:index`：`wrote apps/docs/README.md (5 modules)`，生成的索引表格为紧凑格式（实测）。
+- `pnpm format`：覆盖 147 个文件，仅改动 `.oxfmtrc.json` 与 `.md` 文件（已跟踪 23 个文件，另含工作区未跟踪的 `.agents/skills/*/*.md`），全仓库现有超 80 列宽表均转为紧凑格式，`.claude/skills/add-db-table/SKILL.md` 3 处英文列表软换行合并为单行（实测）。
+- `pnpm lint`：通过——`oxlint` 0 warnings / 0 errors（54 个文件、124 条规则），`oxfmt --check` 147 个文件全部通过，`pnpm docs:check` 输出 `39 code references, 229 doc links OK`（实测）。
+- `pnpm typecheck`：`apps/client`（`tsc -b`）与 `apps/server`（`tsc --noEmit`）均通过（实测）。
+- 手动验收：第 13 条通过；第 8 条未在 VS Code 里实测。

@@ -25,13 +25,13 @@
 - 状态：✅ 完成（2026-10-21）
 - 原内容的去向：
 
-| 原文件                                                                  | 去向                                                                                     |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `decisions/0001-vite-rolldown-upgrade-and-pnpm11-config.md`             | [toolchain](../toolchain/README.md)：tech.md §1～§2、plan.md 2026-07-19、verification.md |
-| `decisions/0002-commit-workflow-commitlint-no-changesets.md`            | [commit-workflow](../commit-workflow/README.md)：全部                                    |
-| `decisions/0003-oxlint-oxfmt-replace-eslint-prettier.md`                | [lint-format](../lint-format/README.md)：全部，并补上之后几轮的改动                      |
-| 本会话的 TypeScript 7 调研（原来只在对话里）                            | [toolchain/probe-typescript-7.md](../toolchain/probe-typescript-7.md)                    |
-| 原 `apps/docs/README.md`（features / solutions / decisions 的写法说明） | 被 feature-docs skill 取代                                                               |
+| 原文件 | 去向 |
+| --- | --- |
+| `decisions/0001-vite-rolldown-upgrade-and-pnpm11-config.md` | [toolchain](../toolchain/README.md)：tech.md §1～§2、plan.md 2026-07-19、verification.md |
+| `decisions/0002-commit-workflow-commitlint-no-changesets.md` | [commit-workflow](../commit-workflow/README.md)：全部 |
+| `decisions/0003-oxlint-oxfmt-replace-eslint-prettier.md` | [lint-format](../lint-format/README.md)：全部，并补上之后几轮的改动 |
+| 本会话的 TypeScript 7 调研（原来只在对话里） | [toolchain/probe-typescript-7.md](../toolchain/probe-typescript-7.md) |
+| 原 `apps/docs/README.md`（features / solutions / decisions 的写法说明） | 被 feature-docs skill 取代 |
 
 - 偏差：ADR 只有"决定 + 后果"，改写时按 skill 拆成 tech（选型和现状）、plan（按日期的施工记录）、verification（检查和实测结果）。ADR 0002 里写的日期是 2026-07-19，实际提交 `9ee5658` 在 2026-07-25，plan.md 按开始日期 2026-07-19 记，注明合入日期。
 

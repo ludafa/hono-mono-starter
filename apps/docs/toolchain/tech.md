@@ -8,21 +8,21 @@
 
 背景：client 当时靠 devDependency 别名 `"vite": "npm:rolldown-vite@7.2.5"` 用上 Rolldown；根 `package.json` 的 `pnpm.overrides` 也钉了 rolldown-vite，但那个 override 早就失效了（§2）。需求是把 Vite / Rolldown 升到最新。
 
-| 方案                  | 结论                                                                                                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **真正的 `vite@^8`**  | ✅ 选它。Vite 8 自带 Rolldown（打包）+ Oxc（转换）。`rolldown-vite` 是把 Rolldown 移植到 Vite 7 的过渡包，在 Vite 8 上多余；换过来不损失打包器的好处，还少一个实验性依赖和一个 override（用户拍板） |
-| `rolldown-vite@7.3.1` | ❌ 中间一步曾经停在这里（最保守的升级），用户随后明确选择完整迁到 Vite 8                                                                                                                            |
+| 方案 | 结论 |
+| --- | --- |
+| **真正的 `vite@^8`** | ✅ 选它。Vite 8 自带 Rolldown（打包）+ Oxc（转换）。`rolldown-vite` 是把 Rolldown 移植到 Vite 7 的过渡包，在 Vite 8 上多余；换过来不损失打包器的好处，还少一个实验性依赖和一个 override（用户拍板） |
+| `rolldown-vite@7.3.1` | ❌ 中间一步曾经停在这里（最保守的升级），用户随后明确选择完整迁到 Vite 8 |
 
 ### 1.2 一起升级的包
 
-| 包                        | 之前                      | 2026-07-19 之后                      |
-| ------------------------- | ------------------------- | ------------------------------------ |
-| `vite`                    | `npm:rolldown-vite@7.2.5` | `^8.1.5`                             |
-| `@vitejs/plugin-react`    | `^6.0.1`                  | `^6.0.3`（peer `vite@^8`）           |
-| `@tailwindcss/vite`       | `^4.2.4`                  | `^4.3.3`                             |
-| `tailwindcss`             | `^4.2.4`                  | `^4.3.3`（和插件保持同步）           |
-| `@tanstack/router-plugin` | `^1.167.32`               | `^1.168.22`                          |
-| `@tanstack/react-router`  | `^1.169.1`                | `^1.170.18`（router-plugin 的 peer） |
+| 包 | 之前 | 2026-07-19 之后 |
+| --- | --- | --- |
+| `vite` | `npm:rolldown-vite@7.2.5` | `^8.1.5` |
+| `@vitejs/plugin-react` | `^6.0.1` | `^6.0.3`（peer `vite@^8`） |
+| `@tailwindcss/vite` | `^4.2.4` | `^4.3.3` |
+| `tailwindcss` | `^4.2.4` | `^4.3.3`（和插件保持同步） |
+| `@tanstack/router-plugin` | `^1.167.32` | `^1.168.22` |
+| `@tanstack/react-router` | `^1.169.1` | `^1.170.18`（router-plugin 的 peer） |
 
 之后的依赖升级又把其中几个往上提了一点，当前版本以 `apps/client/package.json` 为准。
 
@@ -51,16 +51,16 @@
 
 ## 4. 风险
 
-| 风险                                                                                                                                  | 应对                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vite 8 / Rolldown 还新，个别插件可能不兼容                                                                                            | 迁移时整套 vite 相关插件都升到了 peer 支持 `vite@^8` 的版本；出问题先查插件的 peer 范围                                                                               |
-| pnpm 配置写错地方会静默失效（`package.json` 的 `pnpm` 字段）                                                                          | 只在 `pnpm-workspace.yaml` 里配；改完用 `pnpm why <包>` 确认生效                                                                                                      |
-| 以后引入依赖老 Compiler API 的工具（typescript-eslint、Volar、`vite-plugin-dts` 等），升 TS 7 后会坏                                  | 用官方给的 alias 让 6 和 7 并存：`"typescript": "npm:@typescript/typescript6"` + `"@typescript/native": "npm:typescript@^7"`                                          |
-| 2026-07-19 时的 peer 警告（`eslint-plugin-import` 对 eslint 10 等）                                                                   | 2026-10-21 删掉 ESLint 后已经不存在                                                                                                                                   |
-| Kubb 5 发版很勤（`kubb` 5.15.3 是 2026-10-29 发的，canary 几乎每天一个），小版本也可能改生成代码（§5）                                | `src/gen/` 和 `openapi.yml` 一起提交，升级后先看 `src/gen/` 的 diff 再提交                                                                                            |
-| SSE 经过 Vite dev 代理（`vite.config.ts` 的 `server.proxy['/api']`）会不会被缓冲（§5.5）                                              | 2026-11-07 实测不会：事件按 server 的 0.5 秒间隔逐条到达浏览器，代理配置不用改                                                                                        |
-| 经过 Vite dev 代理时 server 中途挂掉，浏览器里的流既不结束也不报错（2026-11-07 实测，§5.5）；生产环境前面的反向代理会不会一样，未验证 | client 加空闲超时，超时就中止并当成断线（§5.6 的 `TickStream`）；长时间没数据的流由 server 定期发心跳事件                                                             |
-| notes 路由（`routes/example.ts`）没声明 400，校验失败的 body 是 zod-openapi 默认的 `ZodError` 形式，不是 `ApiError`（§5.7）           | 要统一时把 `defaultHook` 从 `ticksApp` 挪到 `app.ts` 的根 `OpenAPIHono`（1.5.1 的子 app 会往上找父 app 的 `defaultHook`，看代码，未实测），再给带参数的路由都声明 400 |
+| 风险 | 应对 |
+| --- | --- |
+| Vite 8 / Rolldown 还新，个别插件可能不兼容 | 迁移时整套 vite 相关插件都升到了 peer 支持 `vite@^8` 的版本；出问题先查插件的 peer 范围 |
+| pnpm 配置写错地方会静默失效（`package.json` 的 `pnpm` 字段） | 只在 `pnpm-workspace.yaml` 里配；改完用 `pnpm why <包>` 确认生效 |
+| 以后引入依赖老 Compiler API 的工具（typescript-eslint、Volar、`vite-plugin-dts` 等），升 TS 7 后会坏 | 用官方给的 alias 让 6 和 7 并存：`"typescript": "npm:@typescript/typescript6"` + `"@typescript/native": "npm:typescript@^7"` |
+| 2026-07-19 时的 peer 警告（`eslint-plugin-import` 对 eslint 10 等） | 2026-10-21 删掉 ESLint 后已经不存在 |
+| Kubb 5 发版很勤（`kubb` 5.15.3 是 2026-10-29 发的，canary 几乎每天一个），小版本也可能改生成代码（§5） | `src/gen/` 和 `openapi.yml` 一起提交，升级后先看 `src/gen/` 的 diff 再提交 |
+| SSE 经过 Vite dev 代理（`vite.config.ts` 的 `server.proxy['/api']`）会不会被缓冲（§5.5） | 2026-11-07 实测不会：事件按 server 的 0.5 秒间隔逐条到达浏览器，代理配置不用改 |
+| 经过 Vite dev 代理时 server 中途挂掉，浏览器里的流既不结束也不报错（2026-11-07 实测，§5.5）；生产环境前面的反向代理会不会一样，未验证 | client 加空闲超时，超时就中止并当成断线（§5.6 的 `TickStream`）；长时间没数据的流由 server 定期发心跳事件 |
+| notes 路由（`routes/example.ts`）没声明 400，校验失败的 body 是 zod-openapi 默认的 `ZodError` 形式，不是 `ApiError`（§5.7） | 要统一时把 `defaultHook` 从 `ticksApp` 挪到 `app.ts` 的根 `OpenAPIHono`（1.5.1 的子 app 会往上找父 app 的 `defaultHook`，看代码，未实测），再给带参数的路由都声明 400 |
 
 ## 5. Kubb 5 与 SSE 接口（2026-11-04）
 
@@ -70,21 +70,21 @@
 
 Kubb 5 把"生成 client"拆成了两类插件，SSE 支持在自带运行时的那一类里：
 
-| 方案                        | 结论                                                                                                                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`@kubb/plugin-fetch`**    | ✅ 选它。生成基于原生 `fetch` 的函数，运行时随生成代码一起复制到 `src/gen/.kubb/`，不需要额外的 HTTP 依赖。返回 `text/event-stream` 的接口会生成类型化的事件流（§5.5）                       |
+| 方案 | 结论 |
+| --- | --- |
+| **`@kubb/plugin-fetch`** | ✅ 选它。生成基于原生 `fetch` 的函数，运行时随生成代码一起复制到 `src/gen/.kubb/`，不需要额外的 HTTP 依赖。返回 `text/event-stream` 的接口会生成类型化的事件流（§5.5） |
 | `@kubb/plugin-client`（v5） | ❌ v5 起它不再自带 client：`importPath` 必填，要自己写 client 模块；spec 里有 SSE 接口时还得自己实现 `toEventStream`、`EventStreamResult`、`SuccessOf`。等于把 plugin-fetch 的运行时手抄一遍 |
-| `@kubb/plugin-axios`        | ❌ 多一个 axios 依赖，项目一直用 fetch                                                                                                                                                       |
+| `@kubb/plugin-axios` | ❌ 多一个 axios 依赖，项目一直用 fetch |
 
 ### 5.2 包的变化
 
-| 之前（4.39.2）             | 2026-11-04 之后                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 之前（4.39.2） | 2026-11-04 之后 |
+| --- | --- |
 | `@kubb/cli` + `@kubb/core` | `kubb@^5.15.3`：总包，带上 `@kubb/cli`、`@kubb/core`、`@kubb/adapter-oas`、`@kubb/plugin-barrel` 等。配置从 `kubb/config` 导入 |
-| `@kubb/plugin-oas`         | 删掉。v5 默认用 `@kubb/adapter-oas` 解析 spec，不用写进配置                                                                    |
-| `@kubb/plugin-client`      | 换成 `@kubb/plugin-fetch@^5.11.0`                                                                                              |
-| `@kubb/plugin-ts`          | `^5.4.0`                                                                                                                       |
-| `@kubb/plugin-zod`         | `^5.8.0`                                                                                                                       |
+| `@kubb/plugin-oas` | 删掉。v5 默认用 `@kubb/adapter-oas` 解析 spec，不用写进配置 |
+| `@kubb/plugin-client` | 换成 `@kubb/plugin-fetch@^5.11.0` |
+| `@kubb/plugin-ts` | `^5.4.0` |
+| `@kubb/plugin-zod` | `^5.8.0` |
 
 - v5 各包独立发版，版本号对不齐（`kubb` 5.15.3、`plugin-fetch` 5.11.0、`plugin-ts` 5.4.0、`plugin-zod` 5.8.0）。升级时用 `npm view <包> dist-tags` 逐个查 `latest`。**`@kubb/plugin-oas` 的 `latest` 还是 4.39.3，不要装回来。**
 - v5 要求 Node `>=22.22`（各包的 `engines`）。
@@ -124,21 +124,21 @@ export default defineConfig({
 - 生成文件里的相对 import 不再带 `.ts` 后缀。client 的 tsconfig 是 `moduleResolution: bundler`，没有影响。
 - 操作类型改了名，schema 类型（`Note`、`CreateNoteInput`、`ApiError`）不变：
 
-| v4                                           | v5                                                               |
-| -------------------------------------------- | ---------------------------------------------------------------- |
-| `GetApiNotes200`、`GetApiNotes401`           | `GetApiNotesStatus200`、`GetApiNotesStatus401`                   |
-| `GetApiNotesQueryResponse`                   | `GetApiNotesResponse`                                            |
-| `PostApiNotesMutationRequest`                | `PostApiNotesBody`                                               |
+| v4 | v5 |
+| --- | --- |
+| `GetApiNotes200`、`GetApiNotes401` | `GetApiNotesStatus200`、`GetApiNotesStatus401` |
+| `GetApiNotesQueryResponse` | `GetApiNotesResponse` |
+| `PostApiNotesMutationRequest` | `PostApiNotesBody` |
 | `GetApiNotesQuery`（Response / Errors 汇总） | `GetApiNotesResponses`（按状态码）、`GetApiNotesOptions`（参数） |
 
 调用方式：
 
-| 场景     | v4                                                            | v5                                                                                            |
-| -------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 无参数   | `getApiNotes()`                                               | 不变                                                                                          |
-| 带请求体 | `postApiNotes({ title, body })`                               | `postApiNotes({ body: { title, body } })`：参数按 `path` / `query` / `headers` / `body` 分组  |
-| 全局配置 | `setConfig(...)`，从 `@kubb/plugin-client/clients/fetch` 导入 | `client.setConfig(...)`，从 `src/gen/.kubb/client` 导入（`apps/client/src/lib/api.ts`）       |
-| 非 2xx   | —                                                             | 抛 `ResponseError`，用 `ResponseError.is(error)` 判断，`error.status` 是状态码；怎么接见 §5.7 |
+| 场景 | v4 | v5 |
+| --- | --- | --- |
+| 无参数 | `getApiNotes()` | 不变 |
+| 带请求体 | `postApiNotes({ title, body })` | `postApiNotes({ body: { title, body } })`：参数按 `path` / `query` / `headers` / `body` 分组 |
+| 全局配置 | `setConfig(...)`，从 `@kubb/plugin-client/clients/fetch` 导入 | `client.setConfig(...)`，从 `src/gen/.kubb/client` 导入（`apps/client/src/lib/api.ts`） |
+| 非 2xx | — | 抛 `ResponseError`，用 `ResponseError.is(error)` 判断，`error.status` 是状态码；怎么接见 §5.7 |
 
 `apps/client/src/lib/api.ts` 只设 `baseURL: ''` 和 `credentials: 'include'`。原来的全局 `Content-Type: application/json` 删了：v5 生成的函数自己带 `contentType`（`postApiNotes` 里是 `contentType: { request: 'application/json' }`）。
 
@@ -189,11 +189,11 @@ for await (const event of stream) {
 - **`event.data` 不一定是声明的类型。** 只有 `id:` / `event:` / `retry:`、没有 `data:` 的块，`data` 是 `undefined`；`data` 不是 JSON 时是原字符串（看 `.kubb/client.ts` 的 `parseEvent`，2026-11-07 用脚本喂这两种块实测）。直接读 `event.data.type`，遇到一个 `retry:` 块就抛 `TypeError`。读之前用 plugin-zod 生成的 schema 过一遍（`tickEventSchema.safeParse(event.data)`），不合格的跳过。
 - **不会自动重连。** 生成的函数底层是 `fetch`，不是浏览器的 `EventSource`：好处是能用 POST、能带自定义请求头，代价是没有 `EventSource` 的自动重连和 `Last-Event-ID`。断开时有三种表现：
 
-| 情况                                    | client 看到的                                                | 来源                                        |
-| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
-| server 关闭连接，没发结束事件           | `for await` 静默结束，不抛错                                 | 看 `.kubb/client.ts` 的 `readBytes`，未实测 |
-| 直连 server，server 进程中途挂掉        | `for await` 立刻抛 `TypeError: network error`                | 实测（2026-11-07，Chrome）                  |
-| 经过 Vite dev 代理，server 进程中途挂掉 | **既不结束也不报错，一直挂着**：代理没有把上游断开传给浏览器 | 实测（2026-11-07，等了 30 秒以上）          |
+| 情况 | client 看到的 | 来源 |
+| --- | --- | --- |
+| server 关闭连接，没发结束事件 | `for await` 静默结束，不抛错 | 看 `.kubb/client.ts` 的 `readBytes`，未实测 |
+| 直连 server，server 进程中途挂掉 | `for await` 立刻抛 `TypeError: network error` | 实测（2026-11-07，Chrome） |
+| 经过 Vite dev 代理，server 进程中途挂掉 | **既不结束也不报错，一直挂着**：代理没有把上游断开传给浏览器 | 实测（2026-11-07，等了 30 秒以上） |
 
 - 所以 client 要做三件事（[§5.6](#56-示例get-apiticks2026-11-07) 的 `TickStream` 都做了）：
   1. **server 最后发一条明确的结束事件**，client 没收到它就当成断线。正常结束和中途被断开，第一种情况下看起来一样。
@@ -212,13 +212,13 @@ for await (const event of stream) {
 
 用户要一个能跑的 SSE 示例（用户追加）。
 
-| 位置                                               | 内容                                                                                                                                                                                                                                       |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/server/src/routes/ticks.ts`（新）            | `ticksApp`：`GET /api/ticks`，要登录（`requireAuth`）。每 0.5 秒（`TICK_INTERVAL_MS`）发一条 tick，`id` 是序号，最后发一条 done 收尾；client 断开后（`stream.aborted`）不再发；参数不合法返回 `ApiError` 形式的 400（`defaultHook`，§5.7） |
-| `apps/server/src/app.ts`                           | 挂载 `ticksApp`                                                                                                                                                                                                                            |
-| `apps/client/src/components/tick-stream.tsx`（新） | `TickStream`：dashboard 右栏的 "Live stream" 卡片                                                                                                                                                                                          |
-| `apps/client/src/lib/api.ts`                       | `errorMessage`：把各种错误转成一句给人看的话（§5.7）                                                                                                                                                                                       |
-| `apps/client/src/pages/dashboard.tsx`              | 右栏放进 `TickStream`；笔记加载、新建失败时显示原因（§5.7）                                                                                                                                                                                |
+| 位置 | 内容 |
+| --- | --- |
+| `apps/server/src/routes/ticks.ts`（新） | `ticksApp`：`GET /api/ticks`，要登录（`requireAuth`）。每 0.5 秒（`TICK_INTERVAL_MS`）发一条 tick，`id` 是序号，最后发一条 done 收尾；client 断开后（`stream.aborted`）不再发；参数不合法返回 `ApiError` 形式的 400（`defaultHook`，§5.7） |
+| `apps/server/src/app.ts` | 挂载 `ticksApp` |
+| `apps/client/src/components/tick-stream.tsx`（新） | `TickStream`：dashboard 右栏的 "Live stream" 卡片 |
+| `apps/client/src/lib/api.ts` | `errorMessage`：把各种错误转成一句给人看的话（§5.7） |
+| `apps/client/src/pages/dashboard.tsx` | 右栏放进 `TickStream`；笔记加载、新建失败时显示原因（§5.7） |
 
 接口：
 
@@ -230,13 +230,13 @@ for await (const event of stream) {
 
 `TickStream` 的状态：
 
-| 状态        | 什么时候                                                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `streaming` | 正在读                                                                                                                         |
-| `done`      | 收到 `type: 'done'`                                                                                                            |
-| `stopped`   | 点了 Stop（`controller.abort()`），组件卸载时也会中止                                                                          |
-| `dropped`   | 流结束了却没收到 done；拿到 stream 之后 3 秒（`IDLE_TIMEOUT_MS`）没收到事件；或者 10 秒（`CONNECT_TIMEOUT_MS`）还没拿到响应    |
-| `error`     | 其它异常，显示 `errorMessage` 转出来的原因（§5.7）：401 显示 `Unauthorized`，直连时 server 挂掉显示 `TypeError: network error` |
+| 状态 | 什么时候 |
+| --- | --- |
+| `streaming` | 正在读 |
+| `done` | 收到 `type: 'done'` |
+| `stopped` | 点了 Stop（`controller.abort()`），组件卸载时也会中止 |
+| `dropped` | 流结束了却没收到 done；拿到 stream 之后 3 秒（`IDLE_TIMEOUT_MS`）没收到事件；或者 10 秒（`CONNECT_TIMEOUT_MS`）还没拿到响应 |
+| `error` | 其它异常，显示 `errorMessage` 转出来的原因（§5.7）：401 显示 `Unauthorized`，直连时 server 挂掉显示 `TypeError: network error` |
 
 `stopped` / `dropped` / `error` 时，只要收到过 tick 又没收完，就显示 "Resume from #N"：把最后一个 tick 的 `n` 作为 `after`、它的 `total` 作为 `count` 重新调用，列表接着往下加。`n` 和事件的 `id` 是同一个数，所以不单独存 `id`；总数也从 tick 里读，`COUNT = 10` 只是第一次请求的参数。
 

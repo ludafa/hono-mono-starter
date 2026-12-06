@@ -16,16 +16,11 @@ Tables are defined in `apps/server/src/db/schema.ts` using `sqliteTable` from `d
    - Booleans: `integer('flag', { mode: 'boolean' }).notNull()`
    - Don't change the four better-auth tables (`user`, `session`, `account`, `verification`).
 
-2. **Generate the migration:**
-   `pnpm --filter @hono-mono-starter/server run db:generate`
-   Drizzle Kit writes a new SQL file under `apps/server/drizzle/` and updates `meta/_journal.json`. Read the generated SQL to confirm only your intended changes are present — if it tries to drop a better-auth column, abort and investigate.
+2. **Generate the migration:** `pnpm --filter @hono-mono-starter/server run db:generate` Drizzle Kit writes a new SQL file under `apps/server/drizzle/` and updates `meta/_journal.json`. Read the generated SQL to confirm only your intended changes are present — if it tries to drop a better-auth column, abort and investigate.
 
-3. **Apply it:**
-   `pnpm --filter @hono-mono-starter/server run db:migrate`
-   This mutates `apps/server/data.db` (or whatever `DATABASE_PATH` points to).
+3. **Apply it:** `pnpm --filter @hono-mono-starter/server run db:migrate` This mutates `apps/server/data.db` (or whatever `DATABASE_PATH` points to).
 
-4. **(Optional) Inspect with Drizzle Studio:**
-   `pnpm --filter @hono-mono-starter/server run db:studio`
+4. **(Optional) Inspect with Drizzle Studio:** `pnpm --filter @hono-mono-starter/server run db:studio`
 
 5. **Use the table in a route.** Import from `apps/server/src/db/schema.ts` and query via `db` from `apps/server/src/db/instance.ts`. Drizzle queries are type-safe — no codegen needed.
 

@@ -103,3 +103,13 @@
 ## 2026-11-04（分支 `build/kubb-5`）
 
 - 升到 Kubb 5，`output.lint` 的默认值从 `'auto'` 变成 `false`，改写了 [tech.md §5](tech.md#5-生成文件2026-10-212026-11-04-修订)。施工记录在 [构建与依赖的施工计划](../toolchain/plan.md#2026-11-04分支-buildkubb-5)。
+
+## 2026-12-06（分支 `main`）
+
+### 阶段 1：Markdown 表格改为紧凑格式
+
+- 起因：用户要求「来把我们的 md 的 format 改成不再对 table 做空格对齐」。
+- 文件：`.oxfmtrc.json`、全仓库 `.md` 文件（`pnpm format`）、`apps/docs/README.md`（`pnpm docs:index`）、本模块 `README.md` / `tech.md` / `plan.md` / `verification.md`。
+- 状态：✅ 完成（2026-12-06）
+- 实际改动：核查 `oxfmt` 0.74.0 / 0.81.0 配置 schema 与上游 [oxc#20140](https://github.com/oxc-project/oxc/issues/20140) 后确认暂无原生选项；读 `crates/oxc_formatter_markdown/src/print/table.rs` 并对比方案，用户拍板在 `.oxfmtrc.json` 给 `*.md` 加 `proseWrap: "never"`（见 [tech.md §4.3](tech.md#43-markdown-表格不对齐2026-12-06)）。运行 `pnpm docs:index` 和 `pnpm format`，全仓库现有文档表格全部转为紧凑格式，`.claude/skills/add-db-table/SKILL.md` 3 处英文列表软换行合并为单行。
+- 检查：`pnpm docs:index`、`pnpm format`、`pnpm lint`、`pnpm typecheck` 均通过，结果见 [verification.md 2026-12-06](verification.md#2026-12-06)。

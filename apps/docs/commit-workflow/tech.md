@@ -11,13 +11,13 @@
 - 三个包（根、`apps/server`、`apps/client`）都是 `private: true` 的应用，也没有 `packages/*` 下要发布的包。
 - changesets 会跳过 private 包的发布，`/release` 的核心 `pnpm changeset publish` 在这里是空操作。硬套会多出一套空转的机制（`.changeset/`、`/release`、配置），只增加维护面。
 
-| 指南里的组件                                     | 结论                                                                                   |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `@changesets/cli` + `.changeset/config.json`     | ❌ 不装：没有发版对象                                                                  |
-| `/commit`（生成 changeset + 提交）               | ✅ 改成只提交：看已暂存的改动 → 定 type 和 scope → 写 Conventional Commit → 确认后提交 |
-| `/split-commits`                                 | ✅ 保留，去掉"changeset 跟着功能提交"那一条                                            |
-| `/release`（升版本、写 changelog、发包、打 tag） | ❌ 不建                                                                                |
-| commitlint + husky 兜底                          | ✅ 装（用户选择安装）                                                                  |
+| 指南里的组件 | 结论 |
+| --- | --- |
+| `@changesets/cli` + `.changeset/config.json` | ❌ 不装：没有发版对象 |
+| `/commit`（生成 changeset + 提交） | ✅ 改成只提交：看已暂存的改动 → 定 type 和 scope → 写 Conventional Commit → 确认后提交 |
+| `/split-commits` | ✅ 保留，去掉"changeset 跟着功能提交"那一条 |
+| `/release`（升版本、写 changelog、发包、打 tag） | ❌ 不建 |
+| commitlint + husky 兜底 | ✅ 装（用户选择安装） |
 
 用户在"只做提交工作流"和"完整的版本发布流程"两个选项里选了前者（用户拍板）。
 
@@ -35,10 +35,10 @@
 
 ## 3. Slash command（2026-07-19）
 
-| 命令                                                    | 做什么                                                                                      | 关键约束                                                                                                                   |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `/commit`（`.claude/commands/commit.md`）               | 看已暂存的改动，定 type 和 scope，把拟好的提交信息给用户确认，确认后提交                    | 暂存区为空时列出改动等用户选，不自己 `git add` 全部；混了几件不相关的事时建议改用 `/split-commits`；破坏性改动要停下来确认 |
-| `/split-commits`（`.claude/commands/split-commits.md`） | 把工作区的改动按逻辑分组，列出方案给用户确认，再用 `git add <file>` / `git add -p` 逐个提交 | 只处理还没推送的本地改动；hunk 拆不干净时交给用户决定，不硬拆                                                              |
+| 命令 | 做什么 | 关键约束 |
+| --- | --- | --- |
+| `/commit`（`.claude/commands/commit.md`） | 看已暂存的改动，定 type 和 scope，把拟好的提交信息给用户确认，确认后提交 | 暂存区为空时列出改动等用户选，不自己 `git add` 全部；混了几件不相关的事时建议改用 `/split-commits`；破坏性改动要停下来确认 |
+| `/split-commits`（`.claude/commands/split-commits.md`） | 把工作区的改动按逻辑分组，列出方案给用户确认，再用 `git add <file>` / `git add -p` 逐个提交 | 只处理还没推送的本地改动；hunk 拆不干净时交给用户决定，不硬拆 |
 
 两个命令共同的规矩：提交信息里不加 Claude 署名之类的尾注；被 commitlint 拦下时按报错改信息，不用 `--no-verify`；没经用户确认不提交。
 
@@ -51,8 +51,8 @@
 
 ## 5. 风险
 
-| 风险                                     | 应对                                                        |
-| ---------------------------------------- | ----------------------------------------------------------- |
-| 有人用 `--no-verify` 绕过钩子            | CLAUDE.md 和两个命令都明确禁止；没有 CI，所以没有服务端兜底 |
-| CI 装依赖时 `prepare: husky` 报错        | 设 `HUSKY=0`                                                |
-| 钩子靠 `pnpm exec`，没装依赖时提交会失败 | 先 `pnpm install`                                           |
+| 风险 | 应对 |
+| --- | --- |
+| 有人用 `--no-verify` 绕过钩子 | CLAUDE.md 和两个命令都明确禁止；没有 CI，所以没有服务端兜底 |
+| CI 装依赖时 `prepare: husky` 报错 | 设 `HUSKY=0` |
+| 钩子靠 `pnpm exec`，没装依赖时提交会失败 | 先 `pnpm install` |

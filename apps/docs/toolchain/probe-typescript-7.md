@@ -8,17 +8,17 @@
 
 **可以直接升到 7.0.2：构建、codegen、lint、提交钩子全部实测通过，没有新的 peer 冲突，要一起改的只有编辑器设置。目前只做了调研，没有升级。**
 
-| 环节                                          | 怎么用到 `typescript`                 | 结果                                             | 耗时（TS 6 → TS 7）      |
-| --------------------------------------------- | ------------------------------------- | ------------------------------------------------ | ------------------------ |
-| server `tsc --noEmit`                         | 命令行                                | ✅ 没有新错误                                    | 2.53 秒 → 0.57 秒        |
-| client `tsc -b`                               | 命令行（build mode）                  | ✅ 没有新错误                                    | 1.93 秒 → 0.49 秒        |
-| `vite build`                                  | 不经过 tsc                            | ✅ 产物 hash 不变                                | —                        |
-| `generate:openapi`（tsx）                     | 不用（esbuild）                       | ✅                                               | —                        |
-| Kubb `generate:api`                           | 自带 `typescript@5.9.3`               | ✅                                               | —                        |
-| drizzle-kit `generate`                        | 不用                                  | ✅ "No schema changes"                           | —                        |
-| commitlint、`shadcn info`                     | 经过 cosmiconfig，但走不到 TS loader  | ✅                                               | —                        |
-| oxlint 类型感知（`oxlint-tsgolint@7.0.2004`） | 要求 TS 7                             | ✅ 能抓到 `no-floating-promises`；现有代码零报错 | oxlint 0.12 秒 → 约 2 秒 |
-| VS Code 内置 TypeScript                       | `typescript.tsdk` → `lib/tsserver.js` | ❌ 7.0 的包里没有这个文件                        | —                        |
+| 环节 | 怎么用到 `typescript` | 结果 | 耗时（TS 6 → TS 7） |
+| --- | --- | --- | --- |
+| server `tsc --noEmit` | 命令行 | ✅ 没有新错误 | 2.53 秒 → 0.57 秒 |
+| client `tsc -b` | 命令行（build mode） | ✅ 没有新错误 | 1.93 秒 → 0.49 秒 |
+| `vite build` | 不经过 tsc | ✅ 产物 hash 不变 | — |
+| `generate:openapi`（tsx） | 不用（esbuild） | ✅ | — |
+| Kubb `generate:api` | 自带 `typescript@5.9.3` | ✅ | — |
+| drizzle-kit `generate` | 不用 | ✅ "No schema changes" | — |
+| commitlint、`shadcn info` | 经过 cosmiconfig，但走不到 TS loader | ✅ | — |
+| oxlint 类型感知（`oxlint-tsgolint@7.0.2004`） | 要求 TS 7 | ✅ 能抓到 `no-floating-promises`；现有代码零报错 | oxlint 0.12 秒 → 约 2 秒 |
+| VS Code 内置 TypeScript | `typescript.tsdk` → `lib/tsserver.js` | ❌ 7.0 的包里没有这个文件 | — |
 
 耗时都是实测，同一台机器，TS 6 在工作区跑、TS 7 在副本里跑。
 
@@ -37,10 +37,10 @@
 
 扫了 `node_modules/.pnpm` 下所有 `require('typescript')` / `from 'typescript'`（ESLint 相关的包当时已经删了，不算）：
 
-| 包                                     | 怎么拿到 typescript                  | 影响                                                                                                                                                        |
-| -------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@kubb/fabric-core`、`@kubb/plugin-ts` | 自己的 dependency `typescript@5.9.3` | 无，和我们装的版本隔离                                                                                                                                      |
-| `cosmiconfig@9.0.1`                    | 可选 peer，解析到我们装的版本        | 只在用默认 loader 加载 `.ts` 配置时才 `require`。Kubb 给 `.ts` 注册了自己的 jiti loader；commitlint 的配置是 `.js`；shadcn 只读 `components.json`。都走不到 |
+| 包 | 怎么拿到 typescript | 影响 |
+| --- | --- | --- |
+| `@kubb/fabric-core`、`@kubb/plugin-ts` | 自己的 dependency `typescript@5.9.3` | 无，和我们装的版本隔离 |
+| `cosmiconfig@9.0.1` | 可选 peer，解析到我们装的版本 | 只在用默认 loader 加载 `.ts` 配置时才 `require`。Kubb 给 `.ts` 注册了自己的 jiti loader；commitlint 的配置是 `.js`；shadcn 只读 `components.json`。都走不到 |
 
 > 2026-11-04 补充：升到 Kubb 5 后，`@kubb/plugin-ts` 运行时不再 `import 'typescript'`，上表第一行已经不成立，结论不变，见 [tech.md §5.2](tech.md#52-包的变化)。
 

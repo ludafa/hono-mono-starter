@@ -108,18 +108,18 @@
 - 状态：✅ 完成（2026-11-07）
 - 实际改动：
 
-| #   | 问题                                                                    | 改动                                                                                       |
-| --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1   | 新建笔记失败时页面上什么都没有：v5 遇到非 2xx 抛错，`handleCreate` 没接 | dashboard 接住加载和新建的错误并显示（[tech.md §5.7](tech.md#57-非-2xx-的处理2026-11-07)） |
-| 2   | 只有 `retry:` 的事件 `data` 是 `undefined`，`event.data.type` 会抛错    | 先用 `tickEventSchema.safeParse` 校验，不合格的跳过（tech.md §5.5）                        |
-| 3   | SSE 接口出错时 `err.data` 是没读的流，拿不到 `ApiError`                 | `errorMessage` 把流读成 JSON 再取 `error`（tech.md §5.7）                                  |
-| 4   | client 没有 `typecheck` 脚本，`pnpm typecheck` 只查 server              | 加 `"typecheck": "tsc -b"`（tech.md §6）                                                   |
-| 5   | 空闲计时器在请求发出前就开始，首次响应慢于 3 秒会被当成断线             | 拿到 stream 之后才算空闲超时，连接阶段 10 秒超时（tech.md §5.6）                           |
-| 6   | client 写死总数 `TOTAL = 10`                                            | 从最后一个 tick 的 `total` 读                                                              |
-| 7   | `lastId` 和最后一个 tick 的 `n` 是同一个值，存了两份                    | 删掉 `lastId`                                                                              |
-| 8   | `type AuthEnv` 抄了三份                                                 | 从 `middleware/auth.ts` 导出，两个路由文件引用它                                           |
-| 9   | 直接从 `src/gen/.kubb/client` 导入                                      | 改从 `@/gen` 导入                                                                          |
-| 10  | `/api/ticks` 的 400 没声明，body 也不是 `ApiError`                      | 声明 `400: ApiError`，`defaultHook` 把校验错误转成 `ApiError`（tech.md §5.7）              |
+| # | 问题 | 改动 |
+| --- | --- | --- |
+| 1 | 新建笔记失败时页面上什么都没有：v5 遇到非 2xx 抛错，`handleCreate` 没接 | dashboard 接住加载和新建的错误并显示（[tech.md §5.7](tech.md#57-非-2xx-的处理2026-11-07)） |
+| 2 | 只有 `retry:` 的事件 `data` 是 `undefined`，`event.data.type` 会抛错 | 先用 `tickEventSchema.safeParse` 校验，不合格的跳过（tech.md §5.5） |
+| 3 | SSE 接口出错时 `err.data` 是没读的流，拿不到 `ApiError` | `errorMessage` 把流读成 JSON 再取 `error`（tech.md §5.7） |
+| 4 | client 没有 `typecheck` 脚本，`pnpm typecheck` 只查 server | 加 `"typecheck": "tsc -b"`（tech.md §6） |
+| 5 | 空闲计时器在请求发出前就开始，首次响应慢于 3 秒会被当成断线 | 拿到 stream 之后才算空闲超时，连接阶段 10 秒超时（tech.md §5.6） |
+| 6 | client 写死总数 `TOTAL = 10` | 从最后一个 tick 的 `total` 读 |
+| 7 | `lastId` 和最后一个 tick 的 `n` 是同一个值，存了两份 | 删掉 `lastId` |
+| 8 | `type AuthEnv` 抄了三份 | 从 `middleware/auth.ts` 导出，两个路由文件引用它 |
+| 9 | 直接从 `src/gen/.kubb/client` 导入 | 改从 `@/gen` 导入 |
+| 10 | `/api/ticks` 的 400 没声明，body 也不是 `ApiError` | 声明 `400: ApiError`，`defaultHook` 把校验错误转成 `ApiError`（tech.md §5.7） |
 
 - 检查：`pnpm lint`、`pnpm typecheck`（现在包括 client）通过；curl 和浏览器的结果见 [verification.md §4](verification.md#4-各次实际结果)。
 - 偏差：第 10 条我原来建议不改，因为 notes 路由也没声明 400；用户要求一起修，范围只限 `ticksApp`，notes 路由记进 tech.md §4 风险表。第 2、3 条用了生成的 zod schema，zod 进了 client 打包结果，gzip 后多约 18 kB（tech.md §5.7）。

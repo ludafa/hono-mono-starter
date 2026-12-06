@@ -1,8 +1,8 @@
 ---
 name: lint-format
 title: 代码规范与格式化
-description: 全仓库一套 Oxlint + Oxfmt（根目录 .oxlintrc.json / .oxfmtrc.json，没有 ESLint、Prettier）：规则组成（correctness 分类 + 其余 recommended + curly / one-var）、只在 client 开的 react 规则、import 和 Tailwind class 排序、pnpm lint / format / lint:fix 各做什么、scripts/format.sh 为什么跑两遍 oxlint --fix 且第一遍关掉 prefer-const / no-var、VS Code 的 oxc 扩展、Claude 改文件后自动修复的 PostToolUse hook、提交时用 lint-staged 格式化暂存文件的 pre-commit 钩子（.husky/pre-commit，为什么加 --no-stash）、只对 JS 文件开的 no-undef、Kubb 生成代码的格式化、类型感知规则为什么没开、oxlint prefer-const 自动修复的已知 bug。改 lint 规则或格式化选项、看不懂 pnpm lint 的报错、编辑器保存或提交时的自动格式化不对、想开类型感知规则时来读。
-changes: [2026-10-21, 2026-10-22, 2026-11-04]
+description: 全仓库一套 Oxlint + Oxfmt（根目录 .oxlintrc.json / .oxfmtrc.json，没有 ESLint、Prettier）：规则组成（correctness 分类 + 其余 recommended + curly / one-var）、只在 client 开的 react 规则、import 和 Tailwind class 排序、Markdown 表格用 proseWrap never 不再空格对齐、pnpm lint / format / lint:fix 各做什么、scripts/format.sh 为什么跑两遍 oxlint --fix 且第一遍关掉 prefer-const / no-var、VS Code 的 oxc 扩展、Claude 改文件后自动修复的 PostToolUse hook、提交时用 lint-staged 格式化暂存文件的 pre-commit 钩子（.husky/pre-commit，为什么加 --no-stash）、只对 JS 文件开的 no-undef、Kubb 生成代码的格式化、类型感知规则为什么没开、oxlint prefer-const 自动修复的已知 bug。改 lint 规则或格式化选项、看不懂 pnpm lint 的报错、编辑器保存或提交时的自动格式化不对、想开类型感知规则时来读。
+changes: [2026-10-21, 2026-10-22, 2026-11-04, 2026-12-06]
 status: 已上线
 code:
   - .oxlintrc.json
@@ -31,14 +31,15 @@ code:
 - oxlint 1.89 的 `prefer-const` 自动修复会改坏多变量的 `let` 声明，已报给上游 [oxc#28003](https://github.com/oxc-project/oxc/issues/28003)；`scripts/format.sh` 第一遍关掉 `prefer-const`、`no-var` 绕开它，遍数不变，编辑器保存时仍会踩（2026-10-22，见 [tech.md §7](tech.md#7-已知问题prefer-const-自动修复2026-10-212026-10-22-修订)）
 - 加 pre-commit 钩子，用 lint-staged 对暂存文件跑 `scripts/format.sh`，只修复和格式化，不跑测试、不拦 lint 错误（code review 指出，用户要求修复，2026-10-22，见 [tech.md §9](tech.md#9-pre-commit-钩子2026-10-22)）；加 `--no-stash`，不往各 worktree 共用的 stash 列表写备份（用户决定，2026-10-23，同上）
 - `no-undef` 只对 `.js` / `.mjs` / `.cjs` 开：这些文件不经过 tsc；`simple-import-sort/exports` 没有替代，export 顺序不再检查（2026-10-22，见 [tech.md §3.1](tech.md#31-迁移时没对上的规则)）
+- `*.md` 设 `proseWrap: "never"`，超 80 列的 Markdown 表格输出紧凑格式、不再补空格对齐；保留代码块格式化、不引入额外工具，极窄表（≤ 80 列）暂仍对齐（用户拍板，2026-12-06，见 [tech.md §4.3](tech.md#43-markdown-表格不对齐2026-12-06)）
 
 ## 文件
 
-| 文件                               | 内容                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [tech.md](tech.md)                 | §1 选型（Oxc / Biome / 留 ESLint）；§2 根配置、三个命令、`scripts/format.sh` 的写法；§3 规则组成、迁移漏掉的规则（含 JS 文件的 `no-undef`）、React 规则、`curly` / `one-var`、类型感知；§4 oxfmt 选项、import 排序、Tailwind 排序；§5 生成文件和 Kubb；§6 VS Code 与 Claude hook；§7 `prefer-const` bug；§8 风险表；§9 pre-commit 钩子（lint-staged） |
-| [plan.md](plan.md)                 | 2026-10-21 一次施工的 7 个阶段：替换、全仓库格式化、Kubb 回归（计划外）、加 `curly` / `one-var`、format 一步到位（含被否掉的脚本）、Claude hook 和 CLAUDE.md 精简、改写成模块文档；2026-10-22 按 code review 修复：共用脚本、绕开 `prefer-const` bug、pre-commit、`no-undef`、文档更正                                                                |
-| [verification.md](verification.md) | `pnpm lint` 的组成；端到端检查；11 条手动验收（埋违规代码、format、React 规则、hook、pre-commit 等）；2026-10-21 和 2026-10-22 的实测耗时、依赖变化和发现的问题                                                                                                                                                                                       |
+| 文件 | 内容 |
+| --- | --- |
+| [tech.md](tech.md) | §1 选型（Oxc / Biome / 留 ESLint）；§2 根配置、三个命令、`scripts/format.sh` 的写法；§3 规则组成、迁移漏掉的规则（含 JS 文件的 `no-undef`）、React 规则、`curly` / `one-var`、类型感知；§4 oxfmt 选项、import 排序、Tailwind 排序、Markdown 表格不对齐；§5 生成文件和 Kubb；§6 VS Code 与 Claude hook；§7 `prefer-const` bug；§8 风险表；§9 pre-commit 钩子（lint-staged） |
+| [plan.md](plan.md) | 2026-10-21 一次施工的 7 个阶段：替换、全仓库格式化、Kubb 回归（计划外）、加 `curly` / `one-var`、format 一步到位（含被否掉的脚本）、Claude hook 和 CLAUDE.md 精简、改写成模块文档；2026-10-22 按 code review 修复：共用脚本、绕开 `prefer-const` bug、pre-commit、`no-undef`、文档更正；2026-12-06 调整 Markdown 表格为紧凑格式 |
+| [verification.md](verification.md) | `pnpm lint` 的组成；端到端检查；13 条手动验收（埋违规代码、format、React 规则、hook、pre-commit、Markdown 表格紧凑格式等）；2026-10-21、2026-10-22、2026-10-23 和 2026-12-06 的实测结果 |
 
 ## 相关模块
 

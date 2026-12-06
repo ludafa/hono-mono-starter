@@ -8,15 +8,15 @@
 
 ## 2. 端到端检查
 
-| 检查                                                          | 预期                                                                                                                            | 日期       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `pnpm --filter @hono-mono-starter/client exec vite --version` | `vite/8.x`                                                                                                                      | 2026-07-19 |
-| `pnpm --filter @hono-mono-starter/client why vite`            | 只有一个 vite 版本（server 的 vitest 也共用它）                                                                                 | 2026-07-19 |
-| `pnpm --filter @hono-mono-starter/client build`               | `tsc -b && vite build` 都通过                                                                                                   | 2026-07-19 |
-| `pnpm --filter @hono-mono-starter/client dev`                 | 打印 `VITE v8.x ready`，根路径和模块请求都返回 200                                                                              | 2026-07-19 |
-| `CI=true pnpm install --frozen-lockfile`                      | 不报构建脚本被拦，lockfile 一致                                                                                                 | 2026-07-19 |
-| `pnpm typecheck`                                              | server 的 `tsc --noEmit` 和 client 的 `tsc -b` 都跑，都通过                                                                     | 2026-11-07 |
-| `pnpm --filter @hono-mono-starter/client generate:api`        | Kubb 5 生成通过，`src/gen/` 和已提交的版本没有 diff                                                                             | 2026-11-04 |
+| 检查 | 预期 | 日期 |
+| --- | --- | --- |
+| `pnpm --filter @hono-mono-starter/client exec vite --version` | `vite/8.x` | 2026-07-19 |
+| `pnpm --filter @hono-mono-starter/client why vite` | 只有一个 vite 版本（server 的 vitest 也共用它） | 2026-07-19 |
+| `pnpm --filter @hono-mono-starter/client build` | `tsc -b && vite build` 都通过 | 2026-07-19 |
+| `pnpm --filter @hono-mono-starter/client dev` | 打印 `VITE v8.x ready`，根路径和模块请求都返回 200 | 2026-07-19 |
+| `CI=true pnpm install --frozen-lockfile` | 不报构建脚本被拦，lockfile 一致 | 2026-07-19 |
+| `pnpm typecheck` | server 的 `tsc --noEmit` 和 client 的 `tsc -b` 都跑，都通过 | 2026-11-07 |
+| `pnpm --filter @hono-mono-starter/client generate:api` | Kubb 5 生成通过，`src/gen/` 和已提交的版本没有 diff | 2026-11-04 |
 | 登录后 `curl -N -b <cookie> localhost:3000/api/ticks?count=3` | 3 条 tick 每 0.5 秒一条，最后一条 `{"type":"done"}`；不带 cookie 返回 401；`count=100` 返回 400 `{"error":"count: Too big: …"}` | 2026-11-07 |
 
 ## 3. 手动验收清单

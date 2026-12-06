@@ -8,10 +8,10 @@
 
 ## 2. 端到端检查
 
-| 检查                                                                     | 预期                                         | 日期       |
-| ------------------------------------------------------------------------ | -------------------------------------------- | ---------- |
-| `echo "added some stuff" \| pnpm exec commitlint`                        | 退出码 1，报 `type-empty` 和 `subject-empty` | 2026-07-19 |
-| `echo "feat(server): add health check endpoint" \| pnpm exec commitlint` | 退出码 0                                     | 2026-07-19 |
+| 检查 | 预期 | 日期 |
+| --- | --- | --- |
+| `echo "added some stuff" \| pnpm exec commitlint` | 退出码 1，报 `type-empty` 和 `subject-empty` | 2026-07-19 |
+| `echo "feat(server): add health check endpoint" \| pnpm exec commitlint` | 退出码 0 | 2026-07-19 |
 
 ## 3. 手动验收清单
 
